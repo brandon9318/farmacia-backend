@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto - Farmacias tere</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- Añadido SweetAlert2 -->
+    <style>
+        /* aaa estilos específicos para la página de producto -bynd */
+        .product-detail-container {
+            max-width: 1200px;
+            margin: 120px auto 4rem;
+            padding: 0 2rem;
+        }
+
+        .product-detail-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .product-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            padding: 3rem;
+        }
+
+        .product-image-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .product-image-large {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .product-info-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .product-category {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+
+        .product-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .product-price-large {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #0056b3;
+            margin-bottom: 1.5rem;
+        }
+
+        .product-description {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .product-stock {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            border-radius: 12px;
+            color: #16a34a;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .product-stock.out-of-stock {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quantity-label {
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f8fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .quantity-btn {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: #0056b3;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #003d82;
+            transform: scale(1.05);
+        }
+
+        .quantity-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .quantity-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+            color: #1e293b;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-add-to-cart {
+            flex: 1;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .btn-back {
+            padding: 1rem 1.5rem;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            gap: 1rem;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #0056b3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ey responsive para móviles -bynd */
+        @media (max-width: 768px) {
+            .product-detail-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding: 2rem;
+            }
+
+            .product-title {
+                font-size: 2rem;
+            }
+
+            .product-price-large {
+                font-size: 2.5rem;
+            }
+
+            .product-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animación para el icono del carrito */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .cart-icon-animated {
+            animation: bounce 0.6s ease-in-out;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- aaa header copiado del index -bynd -->
+    <header class="header" id="main-header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    <span class="logo-icon">⚕️</span>
+                    <span class="logo-text">Farmacias tere</span>
+                </a>
+                
+                <nav class="nav">
+                    <a href="index.html#productos">Productos</a>
+                    <a href="index.html#nosotros">Nosotros</a>
+                    
+                    <div id="nav-auth">
+                        <button class="btn btn-secondary" id="btn-show-login">Iniciar Sesión</button>
+                        <button class="btn btn-primary" id="btn-show-register">Registrarse</button>
+                    </div>
+
+                    <div id="user-info" style="display: none;">
+                        <span id="user-name"></span>
+                        <button class="btn btn-secondary" id="btn-logout">Cerrar Sesión</button>
+                    </div>
+                    
+                    <button class="cart-button" id="btn-show-cart" aria-label="Ver carrito">
+                        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <span class="cart-count" id="cart-count-bubble">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- chintrolas aquí va el contenido principal del producto -bynd -->
+    <main>
+        <div class="product-detail-container">
+            <!-- ey loading inicial -bynd -->
+            <div class="loading-container" id="loadingContainer">
+                <div class="loading-spinner"></div>
+                <p style="color: #64748b; font-size: 1.1rem;">Cargando producto...</p>
+            </div>
+
+            <!-- q chidoteee aquí se mostrará el producto -bynd -->
+            <div class="product-detail-card" id="productDetailCard" style="display: none;">
+                <div class="product-detail-grid">
+                    <div class="product-image-section">
+                        <img id="productImage" class="product-image-large" src="" alt="">
+                    </div>
+
+                    <div class="product-info-section">
+                        <span class="product-category" id="productCategory">Categoría</span>
+                        <h1 class="product-title" id="productTitle"></h1>
+                        <div class="product-price-large" id="productPrice"></div>
+                        <p class="product-description" id="productDescription"></p>
+                        
+                        <div class="product-stock" id="productStock">
+                            <span>✓</span>
+                            <span id="stockText">En stock</span>
+                        </div>
+
+                        <div class="quantity-selector">
+                            <span class="quantity-label">Cantidad:</span>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" id="btnDecrement">-</button>
+                                <span class="quantity-value" id="quantityValue">1</span>
+                                <button class="quantity-btn" id="btnIncrement">+</button>
+                            </div>
+                        </div>
+
+                        <div class="product-actions">
+                            <button class="btn btn-primary btn-add-to-cart" id="btnAddToCart">
+                                <span>Agregar al Carrito</span>
+                                <span>🛒</span>
+                            </button>
+                            <button class="btn btn-secondary btn-back" onclick="window.location.href='index.html'">
+                                <span>← Volver</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- fokeis error al cargar -bynd -->
+            <div id="errorContainer" style="display: none; text-align: center; padding: 3rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">😞</div>
+                <h2 style="color: #ef4444; margin-bottom: 1rem;">Error al cargar el producto</h2>
+                <p style="color: #64748b; margin-bottom: 2rem;" id="errorMessage"></p>
+                <button class="btn btn-primary" onclick="window.location.href='index.html'">
+                    <span>Volver al inicio</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- aaa modales y carrito igual que en index -bynd -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Iniciar Sesión</h2>
+                <button class="modal-close-btn" id="btn-close-login" aria-label="Cerrar">&times;</button>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email" class="form-label">Email</label>
+                    <input type="email" id="login-email" class="form-control" placeholder="tu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password" class="form-label">Contraseña</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="error-message" id="login-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Iniciar Sesión</span>
+                </button>
+            </form>
+            <div class="modal-switch">
+                ¿No tienes cuenta? <a id="switch-to-register">Regístrate</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="register-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Registrarse</h2>
+                <button class="modal-close-btn" id="btn-close-register" aria-label="Cerrar">&times;</button>
+            </div>
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="register-nombre" class="form-label">Nombre Completo</label>
+                    <input type="text" id="register-nombre" class="form-control" placeholder="Juan Pérez" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-email" class="form-label">Email</label>
+                    <input type="email" id="register-email" class="form-control" placeholder="tu@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-password" class="form-label">Contraseña</label>
+                    <input type="password" id="register-password" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6">
+                </div>
+                <div class="error-message" id="register-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Crear Cuenta</span>
+                </button>
+            </form>
+            <div class="modal-switch">
+                ¿Ya tienes cuenta? <a id="switch-to-login">Inicia Sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="side-cart-overlay" id="side-cart-overlay">
+        <div class="side-cart" id="side-cart">
+            <div class="cart-header">
+                <h2>Mi Carrito</h2>
+                <button class="cart-close-btn" id="btn-close-cart" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="cart-body" id="cart-body">
+                <p class="cart-empty">Tu carrito está vacío.</p>
+            </div>
+            <div class="cart-footer" id="cart-footer" style="display: none;">
+                <div class="cart-subtotal">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <form class="checkout-form" id="checkout-form">
+                    <div class="form-group">
+                        <label for="direccionEnvio" class="form-label">Dirección de Envío:</label>
+                        <input type="text" id="direccionEnvio" class="form-control" placeholder="Calle, número, colonia" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Método de Pago:</label>
+                        <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="metodoPago" value="tarjeta" checked>
+                                <span>Tarjeta</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="metodoPago" value="efectivo">
+                                <span>Efectivo</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="error-message" id="checkout-error"></div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Confirmar Pedido</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <button id="btn-accesibilidad" aria-label="Modo de Alto Contraste">
+        ♿
+    </button>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Farmacias tere. Todos los derechos reservados.</p>
+            <div style="display: flex; gap: 1rem;">
+                <a href="index.html#productos">Productos</a>
+                <a href="index.html#nosotros">Nosotros</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- vavavava scripts del sistema -bynd -->
+    <script src="app.js"></script>
+    
+    <script>
+        // ey aquí va la lógica específica para cargar el producto -bynd
+        let currentQuantity = 1;
+        let currentProduct = null;
+
+        // aaa obtener el ID del producto de la URL -bynd
+        function getProductIdFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('id');
+        }
+
+        // q chidoteee cargar los detalles del producto -bynd
+        async function loadProductDetails() {
+            const productId = getProductIdFromURL();
+            
+            if (!productId) {
+                showError('No se especificó un producto válido');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/cliente/productos/${productId}`);
+                
+                if (!response.ok) {
+                    throw new Error('Producto no encontrado');
+                }
+
+                const producto = await response.json();
+                
+                // aaa mapeo de campos de PostgreSQL -bynd
+                // chintrolas la BD usa name_prod, costo_uni, cantidad en vez de nombre, precio, stock -bynd
+                const productoMapeado = {
+                    id: producto.id_producto || producto.id,
+                    nombre: producto.name_prod || producto.nombre,
+                    precio: producto.costo_uni || producto.precio,
+                    stock: producto.cantidad || producto.stock,
+                    imagen_url: producto.imagen_url,
+                    descripcion: producto.descripcion
+                };
+                
+                currentProduct = productoMapeado;
+                
+                // ey ocultar loading y mostrar producto -bynd
+                document.getElementById('loadingContainer').style.display = 'none';
+                document.getElementById('productDetailCard').style.display = 'block';
+                
+                // chintrolas llenar los datos -bynd
+                document.getElementById('productImage').src = productoMapeado.imagen_url || 'https://via.placeholder.com/400';
+                document.getElementById('productImage').alt = productoMapeado.nombre;
+                document.getElementById('productTitle').textContent = productoMapeado.nombre;
+                
+                // q chidoteee convertir precio a número para evitar NaN -bynd
+                const precioNumerico = parseFloat(productoMapeado.precio);
+                if (isNaN(precioNumerico)) {
+                    console.error('Precio inválido:', productoMapeado.precio);
+                    document.getElementById('productPrice').textContent = '$0.00';
+                } else {
+                    document.getElementById('productPrice').textContent = `$${precioNumerico.toFixed(2)}`;
+                }
+                
+                document.getElementById('productDescription').textContent = productoMapeado.descripcion || 'Descripción no disponible.';
+                
+                // aaa manejo de stock -bynd
+                const stockElement = document.getElementById('productStock');
+                const stockText = document.getElementById('stockText');
+                const btnAddToCart = document.getElementById('btnAddToCart');
+                
+                if (productoMapeado.stock > 0) {
+                    stockElement.classList.remove('out-of-stock');
+                    stockText.textContent = `${productoMapeado.stock} disponibles`;
+                    btnAddToCart.disabled = false;
+                } else {
+                    stockElement.classList.add('out-of-stock');
+                    stockText.innerHTML = '<span>✕</span><span>Sin stock</span>';
+                    btnAddToCart.disabled = true;
+                    btnAddToCart.textContent = 'Agotado';
+                }
+                
+                document.title = `${productoMapeado.nombre} - Farmacias tere`;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+            }
+        }
+
+        // fokeis mostrar error -bynd
+        function showError(message) {
+            document.getElementById('loadingContainer').style.display = 'none';
+            document.getElementById('errorContainer').style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // vavavava controles de cantidad -bynd
+        document.getElementById('btnIncrement').addEventListener('click', () => {
+            if (currentProduct && currentQuantity < currentProduct.stock) {
+                currentQuantity++;
+                document.getElementById('quantityValue').textContent = currentQuantity;
+            }
+        });
+
+        document.getElementById('btnDecrement').addEventListener('click', () => {
+            if (currentQuantity > 1) {
+                currentQuantity--;
+                document.getElementById('quantityValue').textContent = currentQuantity;
+            }
+        });
+
+        // q chidoteee agregar al carrito -bynd
+        document.getElementById('btnAddToCart').addEventListener('click', async () => {
+            if (!currentProduct) return;
+            
+            const btn = document.getElementById('btnAddToCart');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Agregando...</span>';
+            
+            try {
+                console.log('Enviando al carrito:', { producto_id: currentProduct.id, cantidad: currentQuantity });
+
+                const response = await fetch('/api/cliente/carrito/agregar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        producto_id: currentProduct.id,
+                        cantidad: currentQuantity
+                    })
+                });
+
+                if (response.status === 401) {
+                    // aaa si no está autenticado mostrar modal de login -bynd
+                    const loginModal = document.getElementById('login-modal');
+                    if (loginModal) {
+                        loginModal.style.display = 'flex';
+                        setTimeout(() => loginModal.classList.add('active'), 10);
+                    }
+                    throw new Error('Debes iniciar sesión para comprar');
+                }
+
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Error al agregar al carrito');
+                }
+
+                // chintrolas mostrar alerta de éxito -bynd
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success';
+                alert.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 10000;';
+                alert.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span>¡Producto agregado al carrito!</span>
+                `;
+                document.body.appendChild(alert);
+                
+                setTimeout(() => {
+                    alert.style.animation = 'slideOutRight 0.3s ease-out forwards';
+                    setTimeout(() => alert.remove(), 300);
+                }, 3000);
+                
+                // ey actualizar contador del carrito (con un pequeño retraso para asegurar que la BD guardó)
+                if (window.loadCart) {
+                    setTimeout(() => {
+                        window.loadCart();
+                        // Abrir el carrito automáticamente para confirmar visualmente
+                        const cartOverlay = document.getElementById('side-cart-overlay');
+                        if (cartOverlay) {
+                            cartOverlay.style.display = 'block';
+                            setTimeout(() => cartOverlay.classList.add('active'), 10);
+                        }
+                    }, 500); 
+                }
+
+                // Activar confetti
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+
+                // Animar el icono del carrito (ID CORREGIDO AQUI)
+                const cartButton = document.getElementById('btn-show-cart'); // Antes decía 'btn-cart'
+                if (cartButton) {
+                    cartButton.classList.add('cart-icon-animated');
+                    cartButton.addEventListener('animationend', () => {
+                        cartButton.classList.remove('cart-icon-animated');
+                    }, { once: true });
+                }
+                
+                // vavavava resetear cantidad -bynd
+                currentQuantity = 1;
+                document.getElementById('quantityValue').textContent = currentQuantity;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger';
+                alert.style.cssText = 'position: fixed; top: 100px; right: 20px; z-index: 10000;';
+                alert.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <span>${error.message}</span>
+                `;
+                document.body.appendChild(alert);
+                
+                setTimeout(() => alert.remove(), 3000);
+                
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Agregar al Carrito</span><span>🛒</span>';
+            }
+        });
+
+        // aaa cargar producto al iniciar -bynd
+        loadProductDetails();
+    </script>
+</body>
+</html>
